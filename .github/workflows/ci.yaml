@@ -69,7 +69,9 @@ jobs:
         run: bash scripts/generate-env.sh staging
 
       - name: Validate Docker Compose
-        run: docker compose config --quiet
+        run: |
+          docker compose config --quiet
+          bash scripts/verify-startup.sh
 
       - name: Build Docker images
         run: docker compose build
