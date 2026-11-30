@@ -1,0 +1,11 @@
+services:
+  grafana:
+    environment:
+      GF_SERVER_DOMAIN: "${GRAFANA_PREVIEW_HOST:?Set preview hostname}"
+      GF_SERVER_ROOT_URL: "https://${GRAFANA_PREVIEW_HOST}/"
+      GF_SERVER_PROTOCOL: "http"
+      GF_SERVER_ENFORCE_DOMAIN: "false"
+      GF_SECURITY_CSRF_TRUSTED_ORIGINS: "${GRAFANA_PREVIEW_HOST}"
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_SECURITY_COOKIE_SAMESITE: "lax"
+      GF_LIVE_ALLOWED_ORIGINS: "https://${GRAFANA_PREVIEW_HOST}"
