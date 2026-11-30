@@ -1,65 +1,51 @@
-# DevOps CI/CD & Monitoring Pipeline
+# DevOps CI/CD Monitoring Pipeline
 
-A practical DevOps engineering project demonstrating
-automated software delivery, containerized deployment,
-application monitoring and operational verification.
+An automated DevOps project demonstrating CI/CD,
+containerization, monitoring and operational recovery.
 
 ## Technology Stack
 
-- Git and GitHub
-- GitHub Actions
-- GitHub Container Registry
-- Docker and Docker Compose
-- Nginx
-- Python Flask and Gunicorn
-- PostgreSQL
-- Pytest
-- Prometheus
-- Grafana
-- Bash
-- pip-audit
-
-## Application Architecture
-
-Browser -> Nginx -> Flask API -> PostgreSQL
-
-Prometheus scrapes application metrics.
-Grafana visualizes the collected metrics.
-Structured application logs are available through Docker.
-
-## CI/CD Workflows
-
-| Workflow | Responsibility |
+| Component | Technology |
 |---|---|
-| Continuous Integration | Unit tests, Docker builds and integration tests |
-| Continuous Deployment | GHCR publication and temporary staging deployment |
-| Dependency Security Scan | Python dependency vulnerability scanning |
+| Source Control | Git and GitHub |
+| CI/CD | GitHub Actions |
+| Registry | GitHub Container Registry |
+| Containers | Docker and Docker Compose |
+| Frontend | Nginx, HTML, CSS, JavaScript |
+| Backend | Flask and Gunicorn |
+| Database | PostgreSQL |
+| Monitoring | Prometheus |
+| Visualization | Grafana |
+| Testing | Pytest and API integration tests |
+| Security | pip-audit |
+| Environment | Google Cloud Shell |
 
-The deployment workflow runs after successful main-branch CI.
+## Pipeline Architecture
 
-## Local Development
+Developer -> GitHub -> CI -> Test -> Docker Build
+-> GHCR -> Staging Deployment -> Monitoring
 
-Generate a secure local environment:
+## Verified Results
 
+| Verification | Result |
+|---|---|
+| Unit tests | 51/51 passed |
+| Integration checks | 45/45 passed |
+| GitHub workflows | 3/3 passed |
+| Docker images | 2/2 verified |
+| Grafana panels | 10/10 |
+| Prometheus rules | 4/4 loaded |
+| Rollback records | 3/3 preserved |
+| Final acceptance | PASS |
+
+## Quick Start
+
+    git clone https://github.com/harisamjad0158/DevOps-CICD-Monitoring-Pipeline.git
+    cd DevOps-CICD-Monitoring-Pipeline
     bash scripts/generate-env.sh development
-
-Start the application and monitoring stack:
-
     bash scripts/start-monitoring.sh development
 
-Verify application health:
-
-    bash scripts/health-check.sh
-
-Verify monitoring:
-
-    bash scripts/verify-monitoring.sh
-
-Stop the stack while preserving volumes:
-
-    bash scripts/stop-monitoring.sh
-
-## Local Endpoints
+## Service Endpoints
 
 | Service | Address |
 |---|---|
@@ -67,45 +53,31 @@ Stop the stack while preserving volumes:
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 |
 
-## Automated Tests
+## Verification
 
-The application includes 48 unit tests covering
-API behavior, input validation, error handling,
-Prometheus instrumentation and structured logging.
+    bash scripts/health-check.sh
+    bash scripts/verify-monitoring.sh
 
-Live integration tests are included separately.
+## Project Scope
 
-## Monitoring
+Production-oriented DevOps practices implemented
+in a controlled learning environment.
 
-The Grafana dashboard contains ten panels covering
-availability, request counts, errors, latency,
-active requests and process resource consumption.
+Automated deployment targets temporary staging
+infrastructure on GitHub-hosted runners.
 
-Four Prometheus alerting rules are configured.
+## Project Documentation
 
-## Security
+- [System Architecture](docs/architecture/architecture.md)
+- [Deployment Guide](docs/deployment-guide.md)
+- [Learning Notes](docs/learning-notes.md)
+- [Final Verification Report](docs/reports/final-verification.md)
+- [Known Limitations](docs/limitations.md)
 
-- Database and Grafana credentials excluded from Git
-- Non-root application containers
-- Private database networking
-- Localhost-bound published ports
-- Parameterized SQL queries
-- Normalized metric labels
-- Restricted application metrics endpoint
+## Verified Implementation
 
-## Deployment Scope
+Implementation commit: `583c6cf7bb6ce38927cd9317b4de192f776387b4`
 
-The GitHub-hosted staging environment is temporary
-and is removed after verification.
-
-The application is intended for educational use.
-It is not a public authenticated production service.
-
-## Project Status
-
-Local implementation verified.
-Remote CI/CD verification pending.
-
-## Author
-
-Haris Amjad
+- [CI workflow](https://github.com/harisamjad0158/DevOps-CICD-Monitoring-Pipeline/actions/runs/46531816278): PASS
+- [SECURITY workflow](https://github.com/harisamjad0158/DevOps-CICD-Monitoring-Pipeline/actions/runs/46531816312): PASS
+- [CD workflow](https://github.com/harisamjad0158/DevOps-CICD-Monitoring-Pipeline/actions/runs/46532012919): PASS
