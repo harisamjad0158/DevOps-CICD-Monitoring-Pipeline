@@ -1,0 +1,10 @@
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?Backend image required}
+    build: !reset null
+    environment:
+      APP_ENV: staging
+
+  frontend:
+    image: ${FRONTEND_IMAGE:?Frontend image required}
+    build: !reset null

@@ -1,0 +1,162 @@
+name: Continuous Deployment
+
+on:
+  workflow_run:
+    workflows: ["Continuous Integration"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-deployment
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish Docker Images
+
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: write
+
+    outputs:
+      backend_image: ${{ steps.images.outputs.backend }}
+      frontend_image: ${{ steps.images.outputs.frontend }}
+
+    steps:
+      - name: Checkout verified commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Configure image names
+        id: images
+        env:
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          REPO="${GITHUB_REPOSITORY,,}"
+
+          echo "backend=ghcr.io/${REPO}-backend:${COMMIT_SHA}" \
+            >> "$GITHUB_OUTPUT"
+
+          echo "frontend=ghcr.io/${REPO}-frontend:${COMMIT_SHA}" \
+            >> "$GITHUB_OUTPUT"
+
+      - name: Authenticate to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and publish backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ steps.images.outputs.backend }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
+
+      - name: Build and publish frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: ${{ steps.images.outputs.frontend }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.event.workflow_run.head_sha }}
+
+  staging:
+    name: Automated Staging Deployment
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    environment: staging
+
+    permissions:
+      contents: read
+      packages: read
+
+    env:
+      BACKEND_IMAGE: ${{ needs.publish.outputs.backend_image }}
+      FRONTEND_IMAGE: ${{ needs.publish.outputs.frontend_image }}
+
+    steps:
+      - name: Checkout verified commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Authenticate to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate staging environment
+        run: bash scripts/generate-env.sh staging
+
+      - name: Deploy published images
+        run: bash scripts/deploy.sh
+
+      - name: Execute smoke tests
+        run: bash scripts/health-check.sh
+
+      - name: Execute live integration tests
+        run: python3 tests/integration/test_live_api.py
+
+      - name: Verify monitoring infrastructure
+        run: bash scripts/verify-monitoring.sh
+
+      - name: Collect deployment evidence
+        if: always()
+        run: |
+          mkdir -p deployment-results
+
+          docker compose \
+            -f compose.yaml \
+            -f compose.monitoring.yaml \
+            -f compose.staging.yaml \
+            ps > deployment-results/containers.txt
+
+          docker compose \
+            -f compose.yaml \
+            -f compose.monitoring.yaml \
+            -f compose.staging.yaml \
+            logs --no-color \
+            > deployment-results/container-logs.txt
+
+      - name: Upload deployment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-deployment-results
+          path: deployment-results/
+          retention-days: 7
+
+      - name: Clean up temporary staging environment
+        if: always()
+        run: |
+          docker compose \
+            -f compose.yaml \
+            -f compose.monitoring.yaml \
+            -f compose.staging.yaml \
+            down -v --remove-orphans

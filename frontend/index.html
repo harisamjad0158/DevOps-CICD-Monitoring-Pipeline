@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <title>Docker Task Manager</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+
+<header>
+    <strong>DOCKER TASK MANAGER</strong>
+    <p>Module 04 | Docker &amp; Containerization</p>
+</header>
+
+<main>
+    <h1>Manage your tasks.</h1>
+    <p>Powered by Docker, Flask and PostgreSQL.</p>
+
+    <section class="stats">
+        <article>Total<strong id="total">0</strong></article>
+        <article>Pending<strong id="pending">0</strong></article>
+        <article>Completed<strong id="completed">0</strong></article>
+    </section>
+
+    <section class="panel">
+        <h2>My Tasks</h2>
+
+        <form id="task-form">
+            <input id="title"
+                   maxlength="200"
+                   aria-label="Task title"
+                   placeholder="Enter a new task"
+                   required>
+
+            <button type="submit">Add Task</button>
+        </form>
+
+        <div id="tasks"></div>
+
+        <p id="message" role="status"></p>
+    </section>
+
+    <section class="services">
+        Nginx · Flask · PostgreSQL · Docker Compose
+    </section>
+</main>
+
+<footer>
+    Docker &amp; Containerization Project
+</footer>
+
+</body>
+</html>
